@@ -234,6 +234,15 @@ function irPara(nome, arquivo){
   render();
 }
 
+// Busca sem acento tem que achar palavra acentuada: quem digita "principe"
+// espera encontrar "Príncipe". Normaliza os dois lados antes de comparar.
+function semAcento(texto){
+  return String(texto)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 function esc(v){
   return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -602,9 +611,9 @@ let buscaTermo = '';
 // busca usa o termo guardado
 const TELAS_ORIG = { ...TELAS };
 TELAS.busca = function(){
-  const t = (buscaTermo||'').toLowerCase().trim();
+  const t = semAcento((buscaTermo||'').trim());
   const achou = !t ? LIVROS : LIVROS.filter(l =>
-    l.nome.toLowerCase().includes(t) || l.autor.toLowerCase().includes(t));
+    semAcento(l.nome).includes(t) || semAcento(l.autor).includes(t));
   return `
     <h2 class="tela-titulo">Resultado da busca</h2>
     <p class="tela-sub">${t ? `Procurando por “${esc(t)}”` : 'Mostrando todos os títulos'}</p>
