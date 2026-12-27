@@ -493,8 +493,14 @@ function ligarEventos(){
     };
   });
 
+  // O caminho na barra imita o arquivo PHP real de cada aba.
+  const ARQUIVO_ABA = {
+    adminLivros: 'livros.php',
+    adminAlunos: 'usuarios.php',
+    adminEmprestimos: 'emprestados.php',
+  };
   document.querySelectorAll('[data-aba]').forEach(b => {
-    b.onclick = () => irPara(b.dataset.aba);
+    b.onclick = () => irPara(b.dataset.aba, ARQUIVO_ABA[b.dataset.aba]);
   });
 
   // busca
