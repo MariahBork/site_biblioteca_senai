@@ -1,68 +1,631 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Biblio.Tech</title>
-    <style>
-        body {
-            background: linear-gradient(to bottom, #20C475, white);
-            margin: 0;
-            padding: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biblio.Tech — sistema da biblioteca</title>
+<style>
+:root{
+  --verde:#20C475; --verde-esc:#15a35e; --verde-claro:#e8f8f0;
+  --tinta:#1b2b24; --cinza:#5d6b65; --linha:#d9e4df; --fundo:#f5f9f7;
+  --vermelho:#c0392b; --ambar:#b7791f;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--fundo); color:var(--tinta); line-height:1.6;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px 80px}
 
-        .container {
-            text-align: center;
-            position: relative;
-           
-        }
+/* topo */
+header{
+  background:linear-gradient(160deg,#20C475,#17a862);
+  color:#fff; padding:34px 0 30px; margin-bottom:26px;
+}
+header .wrap{padding-bottom:0}
+.logo{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.logo-mark{
+  width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.2);
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.logo-txt{font-weight:700;font-size:17px;letter-spacing:-.01em}
+header h1{font-size:clamp(22px,3.4vw,30px);margin:0 0 8px;letter-spacing:-.02em}
+header p{margin:0;opacity:.92;font-size:14.5px;max-width:60ch}
 
-        .button {
-            padding: 10px 20px;
-            font-size: 18px;
-            margin: 10px;
-            background-color: #20C475;
-            color: white;
-            border: none;
-            cursor: pointer;
-            border-radius: 5px;
-        }
+/* abas de perfil */
+.papeis{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 4px}
+.papel{
+  background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.28);
+  color:#fff; padding:7px 14px; border-radius:999px; font-size:13px; cursor:pointer;
+}
+.papel[aria-pressed="true"]{background:#fff;color:var(--verde-esc);font-weight:600}
 
-        .button:hover{
-          background-color: #15a35e;
-          transition: 0.5s;
-        }
+/* app */
+.app{
+  background:#fff; border:1px solid var(--linha); border-radius:14px;
+  overflow:hidden; box-shadow:0 18px 44px -30px rgba(27,43,36,.4);
+}
+.barra{
+  display:flex;align-items:center;gap:10px;padding:11px 16px;
+  border-bottom:1px solid var(--linha); background:#fbfdfc;
+}
+.ponto{width:9px;height:9px;border-radius:50%}
+.barra-txt{font-size:11.5px;color:#8a978f;font-family:ui-monospace,Menlo,Consolas,monospace;margin-left:6px}
+.tela{padding:22px;min-height:420px}
 
-        .square {
+h2.tela-titulo{font-size:17px;margin:0 0 4px}
+p.tela-sub{font-size:13px;color:var(--cinza);margin:0 0 20px}
 
-            position: absolute;
-            top: -10px;
-            left: -10px;
-            width: calc(100% + 20px);
-            height: calc(100% + 20px);
-            background-color: #e0e0e0;
-            z-index: -1;
-            border-radius: 10px;
-            box-shadow: 5px 10px 10px rgba(0, 0, 0, 0.2);
-        }
-        h1{
-          font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
-        }
-    </style>
+/* formulários */
+.campo{margin-bottom:13px;max-width:340px}
+.campo label{display:block;font-size:12.5px;font-weight:600;margin-bottom:4px}
+.campo input, .campo select{
+  width:100%;padding:9px 11px;font-size:14px;font-family:inherit;color:var(--tinta);
+  border:1px solid var(--linha);border-radius:8px;background:#fff;outline:none;
+}
+.campo input:focus,.campo select:focus{border-color:var(--verde);box-shadow:0 0 0 3px rgba(32,196,117,.16)}
+.btn{
+  background:var(--verde);color:#fff;border:none;padding:9px 18px;border-radius:8px;
+  font-size:13.5px;font-weight:600;font-family:inherit;cursor:pointer;
+}
+.btn:hover{background:var(--verde-esc)}
+.btn.sec{background:#fff;color:var(--verde-esc);border:1px solid var(--verde)}
+.btn.sec:hover{background:var(--verde-claro)}
+.btn.link{background:none;border:none;color:var(--cinza);text-decoration:underline;padding:0;font-weight:400}
+.linha-botoes{display:flex;gap:10px;align-items:center;margin-top:18px;flex-wrap:wrap}
+
+/* catálogo */
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px;margin-top:18px}
+.livro{
+  border:1px solid var(--linha);border-radius:10px;overflow:hidden;background:#fff;
+  display:flex;flex-direction:column;transition:box-shadow .15s ease,transform .15s ease;
+}
+.livro:hover{box-shadow:0 10px 26px -18px rgba(27,43,36,.5);transform:translateY(-2px)}
+.capa{
+  height:104px;background:var(--verde-claro);display:flex;align-items:center;
+  justify-content:center;font-size:34px;
+}
+.livro-info{padding:11px 12px 13px;display:flex;flex-direction:column;flex:1}
+.livro-nome{font-size:13.5px;font-weight:700;margin:0 0 2px;line-height:1.35}
+.livro-autor{font-size:12px;color:var(--cinza);margin:0 0 8px}
+.livro-meta{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.etiqueta{
+  font-size:10.5px;padding:2px 7px;border-radius:5px;background:var(--verde-claro);
+  color:var(--verde-esc);font-weight:600;
+}
+.etiqueta.fora{background:#fdecea;color:var(--vermelho)}
+.etiqueta.neutra{background:#eef1f0;color:#5d6b65}
+.livro .btn{margin-top:auto;width:100%;font-size:12.5px;padding:7px}
+
+/* busca */
+.busca-linha{display:flex;gap:8px;margin-bottom:6px}
+.busca-linha input{
+  flex:1;padding:9px 12px;font-size:14px;font-family:inherit;
+  border:1px solid var(--linha);border-radius:8px;outline:none;
+}
+.busca-linha input:focus{border-color:var(--verde);box-shadow:0 0 0 3px rgba(32,196,117,.16)}
+
+/* avisos */
+.aviso{
+  border-radius:9px;padding:11px 14px;font-size:13.5px;margin:14px 0;
+  border-left:3px solid var(--verde);background:var(--verde-claro);
+}
+.aviso.erro{border-color:var(--vermelho);background:#fdecea;color:#8d2820}
+.aviso.atencao{border-color:var(--ambar);background:#fdf6e7;color:#8a6317}
+
+/* tabela */
+table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--linha)}
+th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#8a978f;font-weight:600}
+td{color:var(--cinza)}
+td:first-child{color:var(--tinta);font-weight:600}
+
+/* menu do perfil */
+.menu{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px;border-bottom:1px solid var(--linha);padding-bottom:12px}
+.menu button{
+  background:none;border:none;font-family:inherit;font-size:13px;color:var(--cinza);
+  padding:6px 11px;border-radius:7px;cursor:pointer;
+}
+.menu button[aria-pressed="true"]{background:var(--verde-claro);color:var(--verde-esc);font-weight:600}
+.menu button:hover{background:#f1f5f3}
+
+.nota{
+  margin-top:26px;font-size:12.5px;color:#8a978f;
+  border-top:1px solid var(--linha);padding-top:14px;
+}
+a{color:var(--verde-esc)}
+</style>
 </head>
 <body>
 
-    <div class="container">
-        <div class="square"></div>
-        <h1>O que você é?</h1>
-        <a href="cadastro_professor.html"><button class="button">Professor</button></a>
-        <a href="cadastro_aluno.php"><button class="button">Aluno</button></a>
+<header>
+  <div class="wrap">
+    <div class="logo">
+      <span class="logo-mark" aria-hidden="true">📚</span>
+      <span class="logo-txt">Biblio.Tech</span>
     </div>
+    <h1>Sistema da biblioteca escolar</h1>
+    <p>Catálogo, cadastro de alunos e empréstimos. Escolha um perfil para ver o sistema
+       pelo lado de quem usa.</p>
 
+    <div class="papeis" role="group" aria-label="Escolher perfil">
+      <button class="papel" data-papel="aluno" aria-pressed="true">Aluno</button>
+      <button class="papel" data-papel="admin" aria-pressed="false">Bibliotecário</button>
+      <button class="papel" data-papel="professor" aria-pressed="false">Professor</button>
+    </div>
+  </div>
+</header>
 
+<div class="wrap">
+  <div class="app">
+    <div class="barra">
+      <span class="ponto" style="background:#f07a7a"></span>
+      <span class="ponto" style="background:#f0b866"></span>
+      <span class="ponto" style="background:#20C475"></span>
+      <span class="barra-txt" id="caminho">bibliotech / vitrine.php</span>
+    </div>
+    <div class="tela" id="tela"></div>
+  </div>
+
+  <p class="nota" style="margin-top:8px">
+    O sistema original é em PHP e MySQL e roda em servidor próprio. Esta página simula
+    as telas e o fluxo para você poder experimentar sem instalar nada.
+  </p>
+
+  <p class="nota">
+    Simulação do sistema original em PHP e MySQL. O código-fonte está em
+    <a href="https://github.com/MariahBork/site_biblioteca_senai">MariahBork/site_biblioteca_senai</a>.
+  </p>
+</div>
+
+<script>
+// ---------------------------------------------------------------------------
+// Dados — os mesmos três títulos que existem no banco do projeto original,
+// com o texto corrigido (no .sql eles estão com encoding quebrado).
+// ---------------------------------------------------------------------------
+const LIVROS = [
+  { id:4, nome:'O Pequeno Príncipe', autor:'Antoine de Saint-Exupéry',
+    classe:'Livre', paginas:96, ano:1943, editora:'Agir', idioma:'Português',
+    setor:'Prateleira A · Literatura Infantojuvenil', unidade:3, fora:false,
+    emoji:'🌹',
+    sinopse:'Um piloto cai no deserto do Saara e encontra um menino vindo de outro planeta. A história atravessa planetas, personagens estranhos e uma raposa que ensina o que é cativar.' },
+  { id:5, nome:'Harry Potter e a Pedra Filosofal', autor:'J.K. Rowling',
+    classe:'+9', paginas:223, ano:1997, editora:'Bloomsbury', idioma:'Inglês',
+    setor:'Prateleira B · Fantasia', unidade:1, fora:false,
+    emoji:'⚡',
+    sinopse:'Um garoto órfão descobre aos onze anos que é famoso no mundo mágico. Ele entra em Hogwarts, faz amigos, enfrenta desafios e descobre segredos sobre o próprio passado.' },
+  { id:6, nome:'Harry Potter e a Pedra Filosofal', autor:'J.K. Rowling',
+    classe:'+9', paginas:225, ano:1999, editora:'Bloomsbury', idioma:'Português',
+    setor:'Prateleira B · Fantasia', unidade:1, fora:false,
+    emoji:'🪄',
+    sinopse:'A edição em português, de 1999. Mesma história, tradução brasileira — por isso aparece duas vezes no catálogo, com anos e páginas diferentes.' },
+];
+
+const ALUNOS = [
+  { nome:'Mariah Bork', email:'mariah@escola.br', matricula:'2024001', turma:'3º Ano B' },
+  { nome:'Ana Souza', email:'ana@escola.br', matricula:'2024002', turma:'2º Ano A' },
+];
+
+const PROFESSORES = [
+  { nome:'Vitor', disciplina:'Matemática', email:'vitor@escola.br', codigo:'121314' },
+  { nome:'Bernardo', disciplina:'Matemática', email:'bernardo@escola.br', codigo:'121314' },
+];
+
+const EMPRESTIMOS = [
+  { livro:'O Pequeno Príncipe', aluno:'Ana Souza', retirada:'18/12/2026', entrega:'02/01/2027', status:'emprestado' },
+  { livro:'Harry Potter e a Pedra Filosofal', aluno:'Mariah Bork', retirada:'10/12/2026', entrega:'24/12/2026', status:'devolvido' },
+];
+
+const SENHA_ADMIN = 'admin';
+
+// ---------------------------------------------------------------------------
+// Estado
+// ---------------------------------------------------------------------------
+let papel = 'aluno';
+let telaAtual = 'vitrine';
+let alunoLogado = null;
+
+const tela = document.getElementById('tela');
+const caminho = document.getElementById('caminho');
+
+function irPara(nome, arquivo){
+  telaAtual = nome;
+  caminho.textContent = 'bibliotech / ' + (arquivo || nome + '.php');
+  render();
+}
+
+function esc(v){
+  return String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ---------------------------------------------------------------------------
+// Componentes
+// ---------------------------------------------------------------------------
+function cartaoLivro(l){
+  const fora = l.fora;
+  return `
+    <article class="livro">
+      <div class="capa" aria-hidden="true">${l.emoji}</div>
+      <div class="livro-info">
+        <h3 class="livro-nome">${esc(l.nome)}</h3>
+        <p class="livro-autor">${esc(l.autor)} · ${l.ano}</p>
+        <div class="livro-meta">
+          <span class="etiqueta ${fora?'fora':''}">${fora?'Indisponível':l.unidade+' disponível'}</span>
+          <span class="etiqueta neutra">${esc(l.classe)}</span>
+        </div>
+        <button class="btn" data-livro="${l.id}" ${fora?'disabled':''}>
+          ${fora?'Sem exemplar':'Ver detalhes'}
+        </button>
+      </div>
+    </article>`;
+}
+
+function gradeLivros(lista){
+  if(!lista.length) return '<p class="tela-sub">Nenhum livro encontrado.</p>';
+  return '<div class="grade">' + lista.map(cartaoLivro).join('') + '</div>';
+}
+
+// ---------------------------------------------------------------------------
+// Telas
+// ---------------------------------------------------------------------------
+const TELAS = {
+
+  vitrine(){
+    return `
+      <h2 class="tela-titulo">Vitrine da biblioteca</h2>
+      <p class="tela-sub">Os títulos em destaque, como aparecem para quem chega.</p>
+      <div class="busca-linha">
+        <input id="campo-busca" type="search" placeholder="Buscar por título ou autor…" autocomplete="off">
+        <button class="btn" id="btn-busca">Buscar</button>
+      </div>
+      <div id="resultado">${gradeLivros(LIVROS)}</div>`;
+  },
+
+  busca(termo){
+    const t = (termo||'').toLowerCase().trim();
+    const achou = !t ? LIVROS : LIVROS.filter(l =>
+      l.nome.toLowerCase().includes(t) || l.autor.toLowerCase().includes(t));
+    return `
+      <h2 class="tela-titulo">Resultado da busca</h2>
+      <p class="tela-sub">${t ? `Procurando por “${esc(t)}”` : 'Mostrando todos os títulos'}</p>
+      <div class="busca-linha">
+        <input id="campo-busca" type="search" value="${esc(t)}" placeholder="Buscar por título ou autor…" autocomplete="off">
+        <button class="btn" id="btn-busca">Buscar</button>
+      </div>
+      <div id="resultado">${gradeLivros(achou)}</div>`;
+  },
+
+  livro(id){
+    const l = LIVROS.find(x => x.id === Number(id));
+    if(!l) return TELAS.vitrine();
+    return `
+      <h2 class="tela-titulo">${esc(l.nome)}</h2>
+      <p class="tela-sub">${esc(l.autor)}</p>
+      <table>
+        <tr><th>Classificação</th><td>${esc(l.classe)}</td></tr>
+        <tr><th>Páginas</th><td>${l.paginas}</td></tr>
+        <tr><th>Ano</th><td>${l.ano}</td></tr>
+        <tr><th>Editora</th><td>${esc(l.editora)}</td></tr>
+        <tr><th>Idioma</th><td>${esc(l.idioma)}</td></tr>
+        <tr><th>Localização</th><td>${esc(l.setor)}</td></tr>
+        <tr><th>Exemplares</th><td>${l.unidade}</td></tr>
+      </table>
+      <p style="margin-top:16px;font-size:13.5px;color:#5d6b65">${esc(l.sinopse)}</p>
+      ${alunoLogado
+        ? `<div class="linha-botoes">
+             <button class="btn" data-retirar="${l.id}">Retirar este livro</button>
+             <button class="btn sec" data-ir="vitrine">Voltar ao catálogo</button>
+           </div>`
+        : `<div class="aviso atencao" style="margin-top:18px">
+             Entre como aluno para retirar um livro.
+           </div>
+           <div class="linha-botoes">
+             <button class="btn" data-ir="loginAluno">Entrar como aluno</button>
+             <button class="btn sec" data-ir="vitrine">Voltar ao catálogo</button>
+           </div>`}`;
+  },
+
+  loginAluno(){
+    return `
+      <h2 class="tela-titulo">Login do aluno</h2>
+      <p class="tela-sub">Use e-mail e senha. Conta de teste: mariah@escola.br · 1234</p>
+      <div class="campo"><label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="off" placeholder="nome@escola.br"></div>
+      <div class="campo"><label for="senha">Senha</label>
+        <input id="senha" type="password" placeholder="••••"></div>
+      <div id="erro-login"></div>
+      <div class="linha-botoes">
+        <button class="btn" id="btn-login">Entrar</button>
+        <button class="btn link" data-ir="cadastroAluno">Ainda não tenho conta</button>
+      </div>`;
+  },
+
+  cadastroAluno(){
+    return `
+      <h2 class="tela-titulo">Cadastro de aluno</h2>
+      <p class="tela-sub">Preencha os dados escolares. A matrícula é o que identifica o aluno na retirada.</p>
+      <div class="campo"><label for="c-nome">Nome</label><input id="c-nome" placeholder="Nome completo"></div>
+      <div class="campo"><label for="c-email">E-mail</label><input id="c-email" type="email" placeholder="nome@escola.br"></div>
+      <div class="campo"><label for="c-mat">Matrícula</label><input id="c-mat" placeholder="2024003"></div>
+      <div class="campo"><label for="c-turma">Turma</label>
+        <select id="c-turma">
+          <option>1º Ano A</option><option>1º Ano B</option>
+          <option>2º Ano A</option><option>2º Ano B</option>
+          <option>3º Ano A</option><option>3º Ano B</option>
+        </select></div>
+      <div class="campo"><label for="c-senha">Senha</label><input id="c-senha" type="password" placeholder="••••"></div>
+      <div id="erro-cad"></div>
+      <div class="linha-botoes">
+        <button class="btn" id="btn-cadastro">Cadastrar</button>
+        <button class="btn sec" data-ir="vitrine">Voltar</button>
+      </div>`;
+  },
+
+  historico(){
+    if(!alunoLogado){
+      return `<div class="aviso atencao">Entre como aluno para ver seu histórico.</div>
+        <div class="linha-botoes"><button class="btn" data-ir="loginAluno">Entrar</button></div>`;
+    }
+    const meus = EMPRESTIMOS.filter(e => e.aluno === alunoLogado.nome);
+    return `
+      <h2 class="tela-titulo">Meus empréstimos</h2>
+      <p class="tela-sub">${esc(alunoLogado.nome)} · matrícula ${esc(alunoLogado.matricula)}</p>
+      ${meus.length ? `<table>
+        <tr><th>Livro</th><th>Retirada</th><th>Entrega</th><th>Status</th></tr>
+        ${meus.map(e => `<tr><td>${esc(e.livro)}</td><td>${e.retirada}</td>
+          <td>${e.entrega}</td><td>${e.status}</td></tr>`).join('')}
+      </table>` : '<div class="aviso">Você ainda não retirou nenhum livro.</div>'}
+      <div class="linha-botoes"><button class="btn sec" data-ir="vitrine">Voltar ao catálogo</button></div>`;
+  },
+
+  // ---- bibliotecário ----
+  loginAdmin(){
+    return `
+      <h2 class="tela-titulo">Painel do bibliotecário</h2>
+      <p class="tela-sub">Acesso restrito à equipe da biblioteca. Senha de teste: admin</p>
+      <div class="campo"><label for="senha-admin">Senha</label>
+        <input id="senha-admin" type="password" placeholder="••••••"></div>
+      <div id="erro-admin"></div>
+      <div class="linha-botoes"><button class="btn" id="btn-admin">Entrar</button></div>`;
+  },
+
+  admin(){
+    return `
+      <h2 class="tela-titulo">Painel do bibliotecário</h2>
+      <p class="tela-sub">Catálogo, alunos e empréstimos em um lugar.</p>
+      <div class="menu" role="group">
+        <button data-aba="adminLivros" aria-pressed="${telaAtual==='adminLivros'}">Catálogo (${LIVROS.length})</button>
+        <button data-aba="adminAlunos" aria-pressed="${telaAtual==='adminAlunos'}">Alunos (${ALUNOS.length})</button>
+        <button data-aba="adminEmprestimos" aria-pressed="${telaAtual==='adminEmprestimos'}">Empréstimos (${EMPRESTIMOS.filter(e=>e.status==='emprestado').length} ativos)</button>
+      </div>
+      <div id="aba-admin">${abaAdmin()}</div>`;
+  },
+
+  adminLivros(){
+    return TELAS.admin();
+  },
+  adminAlunos(){
+    return TELAS.admin();
+  },
+  adminEmprestimos(){
+    return TELAS.admin();
+  },
+
+  // ---- professor ----
+  loginProfessor(){
+    return `
+      <h2 class="tela-titulo">Área do professor</h2>
+      <p class="tela-sub">Entre com o código de acesso da escola. Código de teste: 121314</p>
+      <div class="campo"><label for="cod-prof">Código de acesso</label>
+        <input id="cod-prof" type="text" placeholder="121314" autocomplete="off"></div>
+      <div id="erro-prof"></div>
+      <div class="linha-botoes"><button class="btn" id="btn-prof">Entrar</button></div>`;
+  },
+
+  clubeLeitura(){
+    return `
+      <h2 class="tela-titulo">Clube de leitura</h2>
+      <p class="tela-sub">O título do mês e o encontro marcado.</p>
+      <div class="aviso">
+        <strong>Este mês: O Pequeno Príncipe</strong><br>
+        Encontro na última quinta do mês, na sala de leitura, às 15h.
+      </div>
+      <p style="font-size:13.5px;color:#5d6b65">
+        Cada aluno lê em casa e traz uma passagem preferida para comentar. A biblioteca
+        separa três exemplares para quem não tem o livro.
+      </p>
+      <div class="linha-botoes">
+        <button class="btn" data-ir="livro" data-id="4">Ver o livro</button>
+      </div>`;
+  },
+};
+
+function abaAdmin(){
+  if(telaAtual === 'adminAlunos'){
+    return `<table>
+      <tr><th>Nome</th><th>Matrícula</th><th>Turma</th><th>E-mail</th></tr>
+      ${ALUNOS.map(a => `<tr><td>${esc(a.nome)}</td><td>${esc(a.matricula)}</td>
+        <td>${esc(a.turma)}</td><td>${esc(a.email)}</td></tr>`).join('')}
+    </table>`;
+  }
+  if(telaAtual === 'adminEmprestimos'){
+    return `<table>
+      <tr><th>Livro</th><th>Aluno</th><th>Retirada</th><th>Entrega</th><th>Status</th></tr>
+      ${EMPRESTIMOS.map(e => `<tr><td>${esc(e.livro)}</td><td>${esc(e.aluno)}</td>
+        <td>${e.retirada}</td><td>${e.entrega}</td>
+        <td><span class="etiqueta ${e.status==='emprestado'?'':'neutra'}">${e.status}</span></td></tr>`).join('')}
+    </table>`;
+  }
+  return `<div class="grade">
+    ${LIVROS.map(l => `
+      <article class="livro">
+        <div class="capa" aria-hidden="true">${l.emoji}</div>
+        <div class="livro-info">
+          <h3 class="livro-nome">${esc(l.nome)}</h3>
+          <p class="livro-autor">${esc(l.autor)} · ${l.ano}</p>
+          <div class="livro-meta">
+            <span class="etiqueta">${l.unidade} exemplar</span>
+            <span class="etiqueta neutra">${esc(l.idioma)}</span>
+          </div>
+        </div>
+      </article>`).join('')}
+  </div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Render
+// ---------------------------------------------------------------------------
+function render(){
+  const t = TELAS[telaAtual] || TELAS.vitrine;
+  tela.innerHTML = typeof t === 'function'
+    ? (telaAtual === 'livro' ? t(telaDataset.id) : t())
+    : t;
+  ligarEventos();
+}
+
+let telaDataset = {};
+
+function ligarEventos(){
+  document.querySelectorAll('[data-ir]').forEach(b => {
+    b.onclick = () => {
+      telaDataset.id = b.dataset.id || telaDataset.id;
+      irPara(b.dataset.ir, b.dataset.id ? 'descricao.php?id=' + b.dataset.id : null);
+    };
+  });
+
+  document.querySelectorAll('[data-aba]').forEach(b => {
+    b.onclick = () => irPara(b.dataset.aba);
+  });
+
+  // busca
+  const campo = document.getElementById('campo-busca');
+  const btn = document.getElementById('btn-busca');
+  if(campo && btn){
+    const buscar = () => irPara('busca', 'busca_livro.php');
+    btn.onclick = () => { buscaTermo = campo.value; buscar(); };
+    campo.onkeydown = e => { if(e.key==='Enter'){ buscaTermo = campo.value; buscar(); } };
+    if(telaAtual === 'busca') campo.value = campo.value; // preserva
+  }
+
+  // ver detalhes de um livro
+  document.querySelectorAll('[data-livro]').forEach(b => {
+    b.onclick = () => {
+      telaDataset.id = b.dataset.livro;
+      irPara('livro', 'descricao.php?id=' + b.dataset.livro);
+    };
+  });
+
+  // login
+  const btnLogin = document.getElementById('btn-login');
+  if(btnLogin) btnLogin.onclick = () => {
+    const em = document.getElementById('email').value.trim().toLowerCase();
+    const se = document.getElementById('senha').value;
+    const al = ALUNOS.find(a => a.email.toLowerCase() === em);
+    const alvo = document.getElementById('erro-login');
+    if(al && se === '1234'){
+      alunoLogado = al;
+      irPara('historico', 'historico_emprestimo.php');
+    } else {
+      alvo.innerHTML = '<div class="aviso erro">E-mail ou senha incorretos.</div>';
+    }
+  };
+
+  // cadastro
+  const btnCad = document.getElementById('btn-cadastro');
+  if(btnCad) btnCad.onclick = () => {
+    const nome = document.getElementById('c-nome').value.trim();
+    const email = document.getElementById('c-email').value.trim();
+    const mat = document.getElementById('c-mat').value.trim();
+    const turma = document.getElementById('c-turma').value;
+    const senha = document.getElementById('c-senha').value;
+    const alvo = document.getElementById('erro-cad');
+
+    if(!nome || !email || !mat || !senha){
+      alvo.innerHTML = '<div class="aviso erro">Preencha todos os campos.</div>';
+      return;
+    }
+    if(ALUNOS.some(a => a.matricula === mat)){
+      alvo.innerHTML = '<div class="aviso erro">Essa matrícula já está cadastrada.</div>';
+      return;
+    }
+    ALUNOS.push({ nome, email, matricula:mat, turma });
+    alunoLogado = { nome, email, matricula:mat, turma };
+    irPara('historico', 'historico_emprestimo.php');
+  };
+
+  // admin
+  const btnAdmin = document.getElementById('btn-admin');
+  if(btnAdmin) btnAdmin.onclick = () => {
+    const s = document.getElementById('senha-admin').value;
+    const alvo = document.getElementById('erro-admin');
+    if(s === SENHA_ADMIN) irPara('adminLivros', 'adm.php');
+    else alvo.innerHTML = '<div class="aviso erro">Senha incorreta.</div>';
+  };
+
+  // professor
+  const btnProf = document.getElementById('btn-prof');
+  if(btnProf) btnProf.onclick = () => {
+    const c = document.getElementById('cod-prof').value.trim();
+    const alvo = document.getElementById('erro-prof');
+    if(PROFESSORES.some(p => p.codigo === c)) irPara('clubeLeitura', 'clube_livro.php');
+    else alvo.innerHTML = '<div class="aviso erro">Código de acesso inválido.</div>';
+  };
+
+  // retirar livro
+  document.querySelectorAll('[data-retirar]').forEach(b => {
+    b.onclick = () => {
+      const l = LIVROS.find(x => x.id === Number(b.dataset.retirar));
+      if(!l || l.fora) return;
+      const hoje = new Date();
+      const dev = new Date(hoje.getTime() + 14*24*60*60*1000);
+      const fmt = d => String(d.getDate()).padStart(2,'0') + '/' +
+        String(d.getMonth()+1).padStart(2,'0') + '/' + d.getFullYear();
+      EMPRESTIMOS.unshift({
+        livro:l.nome, aluno:alunoLogado.nome,
+        retirada:fmt(hoje), entrega:fmt(dev), status:'emprestado'
+      });
+      l.unidade -= 1;
+      if(l.unidade <= 0) l.fora = true;
+      irPara('historico', 'historico_emprestimo.php');
+    };
+  });
+}
+
+let buscaTermo = '';
+
+// busca usa o termo guardado
+const TELAS_ORIG = { ...TELAS };
+TELAS.busca = function(){
+  const t = (buscaTermo||'').toLowerCase().trim();
+  const achou = !t ? LIVROS : LIVROS.filter(l =>
+    l.nome.toLowerCase().includes(t) || l.autor.toLowerCase().includes(t));
+  return `
+    <h2 class="tela-titulo">Resultado da busca</h2>
+    <p class="tela-sub">${t ? `Procurando por “${esc(t)}”` : 'Mostrando todos os títulos'}</p>
+    <div class="busca-linha">
+      <input id="campo-busca" type="search" value="${esc(buscaTermo)}" placeholder="Buscar por título ou autor…" autocomplete="off">
+      <button class="btn" id="btn-busca">Buscar</button>
+    </div>
+    <div id="resultado">${gradeLivros(achou)}</div>`;
+};
+
+// ---------------------------------------------------------------------------
+// Perfis
+// ---------------------------------------------------------------------------
+document.querySelectorAll('.papel').forEach(b => {
+  b.onclick = () => {
+    document.querySelectorAll('.papel').forEach(x => x.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    papel = b.dataset.papel;
+    telaDataset = {};
+
+    if(papel === 'aluno') irPara('vitrine', 'vitrine.php');
+    if(papel === 'admin') irPara('loginAdmin', 'adm.php');
+    if(papel === 'professor') irPara('loginProfessor', 'login_professor.php');
+  };
+});
+
+irPara('vitrine', 'vitrine.php');
+</script>
 </body>
 </html>

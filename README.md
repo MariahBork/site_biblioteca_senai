@@ -96,3 +96,63 @@ explicit.
 **Author:** Mariah Bork · Computer Science, Univali
 
 *Group assignment from the Systems Development technical course (SENAI).*
+
+## Live demo
+
+> **Try the system:** https://mariahbork.github.io/site_biblioteca_senai/
+
+The original is PHP with MySQL, and GitHub Pages serves static files only — it cannot run
+PHP. So `bibliotech-main/index.html` is now a **simulator of the screens and the flow**:
+three roles (student, librarian, teacher), the catalog with the three titles that exist in
+the database, search, student sign-up, login, borrowing and the admin panel.
+
+Nothing of the original PHP was rewritten or deleted. The original entry page is kept as
+`index_original.html`.
+
+### What the simulator reproduces
+
+| Original page | What you can do |
+|---|---|
+| `vitrine.php` | Browse the catalog |
+| `busca_livro.php` | Search by title or author |
+| `descricao.php` | Open a title and borrow it |
+| `cadastro_aluno.php` | Register a student |
+| `login_aluno.php` | Sign in |
+| `historico_emprestimo.php` | See your own loans |
+| `adm.php` | Librarian panel: catalog, students, loans |
+| `clube_livro.php` | Book club page, behind the teacher access code |
+
+Test accounts: student `mariah@escola.br` / `1234` · librarian password `admin` ·
+teacher access code `121314`.
+
+## Security findings
+
+Recorded here rather than fixed, because a fix means rewriting the data layer of a project
+that is coursework — and because the honest record is worth more than a silent rewrite.
+
+**SQL built by concatenation in 17 files.** For example, `busca_livro.php`:
+
+```php
+$sql = "SELECT * FROM livros WHERE nome LIKE '%$livroNome%'";
+```
+
+Any string typed in the search box becomes part of the query, which is SQL injection by
+definition. The fix is `mysqli` or `PDO` with prepared statements and bound parameters.
+
+**Passwords stored and compared in plain text.** `login_process.php` does:
+
+```php
+$sql = "SELECT * FROM usuarios WHERE Email = '$email' AND senha = '$senha'";
+```
+
+The password is never hashed. The fix is `password_hash()` on sign-up and
+`password_verify()` on login.
+
+**Database credentials in the code.** Every file that opens the connection carries
+`root` / `root` inline. The fix is an environment file outside the repository.
+
+**No CSRF protection** on the forms that change data.
+
+None of this makes the project useless — it is a course assignment, and the README already
+names each of these as something to do differently. It matters because the repository is
+public, and someone might reasonably take the code as a model.
